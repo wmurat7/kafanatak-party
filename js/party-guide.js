@@ -2,6 +2,54 @@
 // Kafana Tak! - Parti Oyunları Oynanış Kılavuzları & Kurallar Sistemi
 
 export const PARTY_GUIDES = {
+  'blof': {
+    id: 'blof',
+    title: 'Blöf / Sahte Cevap',
+    badge: '🤥 BLÖF & BİLGİ • 📱 ÇOKLU TELEFON',
+    icon: '🤥',
+    players: '2-20 Kişi (Tek Cihaz veya Çoklu Telefon)',
+    duration: '5 - 10 Dakika',
+    objective: 'Gerçek ama tuhaf bilgiye en inandırıcı yalanı yazarak arkadaşlarını kandırmak ve gerçek cevabı bulmak!',
+    howToPlay: [
+      '1. Ekranda boşluklu, şaşırtıcı ama gerçek bir bilgi çıkar.',
+      '2. Herkes kendi telefonundan (veya tek cihazda sırayla) gerçek sanılabilecek sahte bir cevap yazar.',
+      '3. Tüm yalanlar gerçek cevapla karıştırılıp ekrana dizilir.',
+      '4. Herkes gerçek olduğunu düşündüğü şıkka oy verir (kendi blöfüne oy veremez!).',
+      '5. Büyük ifşada kimin kimi kandırdığı ortaya çıkar!'
+    ],
+    scoring: [
+      '🧠 +1000 Puan: Gerçek cevabı doğru bulan herkese.',
+      '🤥 +500 Puan: Kendi blöfüne kandırdığın her bir kişi için.'
+    ],
+    tips: [
+      '💡 Çok saçma cevaplar yerine sorunun tonuna uyan ciddi yalanlar çok daha fazla puan getirir!'
+    ],
+    launchAction: 'blof'
+  },
+
+  'kim-daha-cok': {
+    id: 'kim-daha-cok',
+    title: 'Kim Daha Çok...?',
+    badge: '🗳️ GİZLİ OYLAMA • 🎉 KAHKAHA GARANTİLİ',
+    icon: '🗳️',
+    players: '2-20 Kişi (Arkadaş / Aile / Çılgın Paketler)',
+    duration: '5 - 15 Dakika',
+    objective: 'Ekranda çıkan eğlenceli soruya en çok uyan kişiyi gizlice oylayıp gecenin şampiyonunu belirlemek!',
+    howToPlay: [
+      '1. Bir soru paketi seçin (Arkadaş, Aile, Çılgın veya Tümü).',
+      '2. Çoklu cihazda herkes kendi telefonundan gizlice bir kişiye oy verir.',
+      '3. Tek cihazda 3-2-1 geri sayımıyla aynı anda parmakla gösterin!',
+      '4. Sonuçlar yüzdeli bar grafiklerle patlar ve en çok oy alan kişi tacı takar.'
+    ],
+    scoring: [
+      '👑 En çok oy alan kişi o turun tacını kazanır; oyun sonunda en çok taç toplayan gecenin yıldızı olur!'
+    ],
+    tips: [
+      '💡 Çoklu telefon modunda oylar gizlidir; sonuç açılana kadar kimin kime oy verdiği görünmez!'
+    ],
+    launchAction: 'kim-daha-cok'
+  },
+
   'isim-sehir': {
     id: 'isim-sehir',
     title: 'İsim Şehir Partisi',
@@ -439,6 +487,12 @@ export function triggerGameLaunch(action, appInstance) {
   } else if (action === 'ters-ses') {
     appInstance.showScreen('tersSes');
     if (appInstance.tersSesEngine) appInstance.tersSesEngine.init();
+  } else if (action === 'blof') {
+    appInstance.showScreen('blof');
+    if (appInstance.blofEngine) appInstance.blofEngine.init();
+  } else if (action === 'kim-daha-cok') {
+    appInstance.showScreen('kimDahaCok');
+    if (appInstance.kimDahaCokEngine) appInstance.kimDahaCokEngine.init();
   }
 }
 

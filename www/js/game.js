@@ -22,6 +22,8 @@ import { initPartyGuides } from './party-guide.js';
 import { firebaseNetwork } from './firebase-network.js';
 import { HostModerationPanel } from './host-moderation-panel.js';
 import { TersSesEngine } from './ters-ses-game.js';
+import { BlofGameEngine } from './blof-game.js';
+import { KimDahaCokEngine } from './kim-daha-cok-game.js';
 import { contentSync } from './content-sync.js';
 import { inAppScanner } from './in-app-scanner.js';
 
@@ -216,7 +218,10 @@ class GameApp {
       ailelerYarisiyor: document.getElementById('screen-aileler-yarisiyor'),
       'aileler-yarisiyor': document.getElementById('screen-aileler-yarisiyor'),
       tersSes: document.getElementById('screen-ters-ses'),
-      'ters-ses': document.getElementById('screen-ters-ses')
+      'ters-ses': document.getElementById('screen-ters-ses'),
+      blof: document.getElementById('screen-blof'),
+      kimDahaCok: document.getElementById('screen-kim-daha-cok'),
+      'kim-daha-cok': document.getElementById('screen-kim-daha-cok')
     };
 
     // Ayarlar & Modlar
@@ -2679,6 +2684,34 @@ class GameApp {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
     }
+
+    // =========================================
+    // 11. BLÖF / SAHTE CEVAP (FIBBAGE)
+    // =========================================
+    this.blofEngine = new BlofGameEngine(this);
+    const btnOpenBlof = document.getElementById('btn-open-blof-game');
+    if (btnOpenBlof) {
+      btnOpenBlof.addEventListener('click', () => {
+        sounds.playClick();
+        this.showScreen('blof');
+        this.blofEngine.init();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+
+    // =========================================
+    // 12. KİM DAHA ÇOK...? (MOST LIKELY TO)
+    // =========================================
+    this.kimDahaCokEngine = new KimDahaCokEngine(this);
+    const btnOpenKDC = document.getElementById('btn-open-kim-daha-cok-game');
+    if (btnOpenKDC) {
+      btnOpenKDC.addEventListener('click', () => {
+        sounds.playClick();
+        this.showScreen('kimDahaCok');
+        this.kimDahaCokEngine.init();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
     const btnOpenAY = document.getElementById('btn-open-aileler-yarisiyor-game');
     if (btnOpenAY) {
       btnOpenAY.addEventListener('click', () => {
@@ -2858,6 +2891,10 @@ class GameApp {
       if (this.kelimeIslemEngine.timerInterval) clearInterval(this.kelimeIslemEngine.timerInterval);
     }
 
+    if (screenKey !== 'blof' && this.blofEngine) {
+      this.blofEngine.stopTimer();
+    }
+
     if (screenKey === 'party-games') screenKey = 'partyGames';
 
     Object.values(this.screens).forEach(el => {
@@ -2910,9 +2947,13 @@ class GameApp {
       'screen-vampire', 'screen-spy', 'screen-bomb', 'screen-bottle',
       'screen-isim-sehir', 'screen-kelime-bombasi',
       'screen-gulmeme-meydani', 'screen-passaparola', 'screen-carkifelek',
-      'screen-kelime-islem', 'screen-aileler-yarisiyor'
+      'screen-kelime-islem', 'screen-aileler-yarisiyor', 'screen-ters-ses',
+      'screen-blof', 'screen-kim-daha-cok'
     ];
     if (partyScreens.includes(screenId)) {
+      if (this.blofEngine) {
+        try { this.blofEngine.stopTimer(); } catch (e) {}
+      }
       if (this.gulmemeEngine) {
         try { this.gulmemeEngine.stopCamera(); } catch (e) {}
       }

@@ -1084,6 +1084,16 @@ class FirebaseNetworkManager {
     return `${webBase}/lobby.html?room=${encodeURIComponent(roomId)}&cloud=1`;
   }
 
+  getBlofUrl(roomId) {
+    const webBase = this.getWebAppUrl();
+    return `${webBase}/blof.html?room=${encodeURIComponent(roomId)}&cloud=1`;
+  }
+
+  getKimDahaCokUrl(roomId) {
+    const webBase = this.getWebAppUrl();
+    return `${webBase}/kim-daha-cok.html?room=${encodeURIComponent(roomId)}&cloud=1`;
+  }
+
   /**
    * Herhangi bir oyun namespace'i için doğrudan istemci URL'sini üretir
    */
@@ -1103,6 +1113,9 @@ class FirebaseNetworkManager {
       case 'aileler_yarisiyor': return this.getAilelerYarisiyorUrl(roomId);
       case 'party_lobby':
       case 'lobby': return this.getPartyLobbyUrl(roomId);
+      case 'blof': return this.getBlofUrl(roomId);
+      case 'kimdahacok':
+      case 'kim-daha-cok': return this.getKimDahaCokUrl(roomId);
       case 'sarki':
       case 'sarki-duello':
       case 'sarki_duello': return this.getSarkiDuelloUrl(roomId);
@@ -1130,6 +1143,8 @@ class FirebaseNetworkManager {
     const cleanCode = String(roomId).trim().toUpperCase();
     const candidateNamespaces = [
       'party_lobby',
+      'blof',
+      'kimdahacok',
       'passaparola',
       'carkifelek',
       'isimsehir',

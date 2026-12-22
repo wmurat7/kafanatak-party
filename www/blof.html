@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <script>
+    if (typeof window !== 'undefined' && window.location && window.location.hostname.includes('github.io')) {
+      const cleanPath = window.location.pathname.replace(/^\/[^\/]+/, '');
+      window.location.replace('https://kafanatak-party.web.app' + cleanPath + window.location.search + window.location.hash);
+    }
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Kafana Tak! - Blöf / Sahte Cevap</title>
+  <meta name="theme-color" content="#0B0E14">
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; min-height: 100dvh;
+      background: radial-gradient(circle at top, #3b0764 0%, #0B0E14 65%);
+      color: #F8FAFC; font-family: system-ui, -apple-system, sans-serif;
+    }
+    .wrap {
+      min-height: 100dvh; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: max(20px, env(safe-area-inset-top, 20px)) 16px max(34px, env(safe-area-inset-bottom, 24px));
+    }
+    .card {
+      width: 100%; max-width: 440px;
+      background: rgba(15, 23, 42, 0.9); backdrop-filter: blur(16px);
+      border: 2px solid rgba(168, 85, 247, 0.55); border-radius: 24px;
+      padding: 22px 18px; text-align: center;
+      box-shadow: 0 20px 55px rgba(0,0,0,0.65);
+    }
+    .inp {
+      width: 100%; padding: 13px 14px; border-radius: 14px;
+      border: 1.5px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.45);
+      color: #FFF; font-size: 1rem; font-weight: 800; margin-bottom: 10px; outline: none;
+    }
+    .inp:focus { border-color: #A855F7; }
+    .btn {
+      width: 100%; padding: 14px; border-radius: 14px; border: none;
+      background: linear-gradient(135deg, #A855F7, #EC4899); color: #FFF;
+      font-size: 1rem; font-weight: 900; cursor: pointer;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .opt-btn {
+      width: 100%; text-align: left; padding: 13px 14px; margin-bottom: 8px;
+      border-radius: 14px; border: 1.5px solid rgba(0,245,212,0.45);
+      background: rgba(255,255,255,0.08); color: #FFF; font-size: 0.98rem;
+      font-weight: 800; cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+    }
+    .opt-btn:disabled { opacity: 0.48; border-color: rgba(255,255,255,0.14); cursor: not-allowed; }
+    .err {
+      display: none; margin-top: 10px; padding: 10px; border-radius: 12px;
+      background: rgba(239,68,68,0.18); border: 1px solid #EF4444;
+      color: #FCA5A5; font-size: 0.82rem; font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div id="view-login" class="card">
+      <div style="font-size:2.6rem;">🤥</div>
+      <h1 style="font-size:1.5rem; font-weight:900; margin:6px 0 4px;">Blöf / Sahte Cevap</h1>
+      <p style="font-size:0.84rem; color:#CBD5E1; margin:0 0 16px;">İnandırıcı bir yalan yaz, herkesi kandır!</p>
+      <input id="inp-room-code" class="inp" type="text" maxlength="6" placeholder="ODA KODU" style="text-align:center; letter-spacing:4px; color:#FBBF24; text-transform:uppercase;" />
+      <input id="inp-player-name" class="inp" type="text" maxlength="18" placeholder="İsmin / Rumuzun" />
+      <button id="btn-join-room" type="button" class="btn">🚀 Oyuna Katıl</button>
+      <div id="login-err" class="err"></div>
+    </div>
+
+    <div id="view-game" class="card" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <span id="lbl-me" style="font-size:0.84rem; font-weight:900; color:#E9D5FF;"></span>
+        <span id="lbl-score" style="font-size:0.84rem; font-weight:900; color:#00F5D4;">0 P</span>
+      </div>
+      <div id="game-body"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { firebaseNetwork } from './js/firebase-network.js';
+
+    const escHtml = (s) => String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const normText = (s) => String(s || '').toLocaleLowerCase('tr-TR').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+
+    const params = new URLSearchParams(window.location.search);
+    const inpRoom = document.getElementById('inp-room-code');
+    const inpName = document.getElementById('inp-player-name');
+    const btnJoin = document.getElementById('btn-join-room');
+    const errBox = document.getElementById('login-err');
+
+    if (params.get('room')) inpRoom.value = params.get('room').toUpperCase();
+    if (params.get('name')) inpName.value = params.get('name');
+
+    let roomId = '';
+    let playerName = '';
+    let playerId = '';
+    let lastRenderedKey = '';
+    let localBluffSentRound = -1;
+    let localVoteSentRound = -1;
+    let heartbeat = null;
+
+    function showErr(m) { errBox.textContent = m; errBox.style.display = 'block'; }
+
+    btnJoin.addEventListener('click', async () => {
+      errBox.style.display = 'none';
+      roomId = inpRoom.value.trim().toUpperCase();
+      playerName = inpName.value.trim();
+      if (roomId.length < 3) return showErr('Geçerli bir oda kodu girin.');
+      if (playerName.length < 2) return showErr('En az 2 harfli bir isim girin.');
+
+      btnJoin.disabled = true;
+      btnJoin.textContent = 'Bağlanılıyor...';
+      playerId = firebaseNetwork.getOrCreatePlayerId('blof', roomId, playerName);
+
+      const check = await firebaseNetwork.verifyJoinEligibility('blof', roomId, playerId, playerName);
+      if (!check.allowed) {
+        btnJoin.disabled = false;
+        btnJoin.textContent = '🚀 Oyuna Katıl';
+        return showErr(check.reason || 'Katılım başarısız.');
+      }
+
+      await firebaseNetwork.setPlayer('blof', roomId, {
+        id: playerId, name: playerName, avatar: '🤥', joinedAt: Date.now(), lastSeen: Date.now()
+      });
+
+      document.getElementById('view-login').style.display = 'none';
+      document.getElementById('view-game').style.display = 'block';
+      document.getElementById('lbl-me').textContent = `🤥 ${playerName}`;
+
+      if (heartbeat) clearInterval(heartbeat);
+      heartbeat = setInterval(() => firebaseNetwork.updateHeartbeat('blof', roomId, playerId).catch(() => {}), 10000);
+
+      firebaseNetwork.listenRoom('blof', roomId, (room) => {
+        if (!room) return;
+        firebaseNetwork.handleClientSecurity(room, playerId);
+        renderRoom(room);
+      });
+    });
+
+    function renderRoom(room) {
+      const scoreObj = room.scores && room.scores[playerId];
+      document.getElementById('lbl-score').textContent = `${scoreObj?.score || 0} P`;
+
+      const stage = room.stage || 'setup';
+      const round = room.round || 0;
+      const body = document.getElementById('game-body');
+      const key = `${stage}_${round}_${(room.submittedBluffIds || []).includes(playerId)}_${(room.submittedVoteIds || []).includes(playerId)}_${localBluffSentRound}_${localVoteSentRound}`;
+      if (key === lastRenderedKey) return;
+      lastRenderedKey = key;
+
+      if (stage === 'setup' || stage === 'lobby') {
+        body.innerHTML = `<div style="padding:20px 0;"><div style="font-size:2.4rem;">⏳</div><h3 style="margin:8px 0;">Hazırsın!</h3><p style="color:#CBD5E1; font-size:0.86rem;">Host oyunu başlattığında sorun burada belirecek.</p></div>`;
+      } else if (stage === 'write') {
+        const already = localBluffSentRound === round || (room.submittedBluffIds || []).includes(playerId);
+        if (already) {
+          body.innerHTML = `<div style="padding:20px 0;"><div style="font-size:2.4rem;">✅</div><h3 style="margin:8px 0;">Blöfün Gönderildi!</h3><p style="color:#CBD5E1; font-size:0.86rem;">Diğer oyuncuların yalanlarını yazması bekleniyor...</p></div>`;
+        } else {
+          body.innerHTML = `
+            <div style="font-size:0.75rem; font-weight:900; color:#FBBF24; margin-bottom:6px;">TUR ${round} • ${escHtml(room.category || '')}</div>
+            <div style="font-size:1.12rem; font-weight:900; margin-bottom:14px; line-height:1.4;">${escHtml(room.question || '')}</div>
+            <input id="inp-my-bluff" class="inp" type="text" maxlength="60" placeholder="İnandırıcı bir yalan yaz..." />
+            <button id="btn-send-bluff" type="button" class="btn">🤥 Blöfü Gönder</button>
+            <div id="bluff-err" class="err"></div>
+          `;
+          document.getElementById('btn-send-bluff').addEventListener('click', async () => {
+            const val = document.getElementById('inp-my-bluff').value.trim();
+            const bErr = document.getElementById('bluff-err');
+            if (!val) { bErr.textContent = 'Lütfen bir blöf yaz!'; bErr.style.display = 'block'; return; }
+            if (room.realAnswer && normText(val) === normText(room.realAnswer)) {
+              bErr.textContent = '🤯 Gerçek cevabı bildin! Ama şimdi diğerlerini kandıracak SAHTE bir cevap yaz!';
+              bErr.style.display = 'block';
+              return;
+            }
+            localBluffSentRound = round;
+            await firebaseNetwork.sendAction('blof', roomId, 'submit_bluff', {
+              playerId, playerName, text: val, timestamp: Date.now()
+            });
+            lastRenderedKey = '';
+            renderRoom(room);
+          });
+        }
+      } else if (stage === 'vote') {
+        const already = localVoteSentRound === round || (room.submittedVoteIds || []).includes(playerId);
+        if (already) {
+          body.innerHTML = `<div style="padding:20px 0;"><div style="font-size:2.4rem;">🗳️</div><h3 style="margin:8px 0;">Oyun Gönderildi!</h3><p style="color:#CBD5E1; font-size:0.86rem;">Sonuçlar ana ekranda açıklanıyor...</p></div>`;
+        } else {
+          const opts = room.options || [];
+          body.innerHTML = `
+            <div style="font-size:0.78rem; font-weight:900; color:#00F5D4; margin-bottom:6px;">GERÇEK CEVABI SEÇ</div>
+            <div style="font-size:1rem; font-weight:800; margin-bottom:12px;">${escHtml(room.question || '')}</div>
+            ${opts.map(o => {
+              const isMine = Array.isArray(o.authorIds) && o.authorIds.includes(playerId);
+              return `<button type="button" class="opt-btn" data-opt-id="${escHtml(o.id)}" ${isMine ? 'disabled' : ''}><span>${escHtml(o.text)}</span>${isMine ? '<span style="font-size:0.72rem;color:#FCA5A5;">🔒 Senin Blöfün</span>' : ''}</button>`;
+            }).join('')}
+          `;
+          body.querySelectorAll('.opt-btn').forEach(b => {
+            b.addEventListener('click', async () => {
+              localVoteSentRound = round;
+              await firebaseNetwork.sendAction('blof', roomId, 'submit_vote', {
+                playerId, playerName, optionId: b.dataset.optId, timestamp: Date.now()
+              });
+              lastRenderedKey = '';
+              renderRoom(room);
+            });
+          });
+        }
+      } else if (stage === 'reveal') {
+        body.innerHTML = `
+          <div style="font-size:2.2rem;">🎭</div>
+          <div style="font-size:0.78rem; font-weight:900; color:#6EE7B7; margin-top:4px;">GERÇEK CEVAP</div>
+          <div style="font-size:1.35rem; font-weight:900; color:#FFF; margin:6px 0 12px;">${escHtml(room.realAnswer || '')}</div>
+          <p style="font-size:0.84rem; color:#CBD5E1;">Güncel puanın: <strong style="color:#00F5D4;">${scoreObj?.score || 0} P</strong><br/>Sonraki soru bekleniyor...</p>
+        `;
+      } else if (stage === 'podium') {
+        body.innerHTML = `<div style="padding:18px 0;"><div style="font-size:2.8rem;">🏆</div><h3>Oyun Bitti!</h3><p style="color:#FBBF24; font-weight:900; font-size:1.2rem;">${scoreObj?.score || 0} Puan</p><p style="color:#CBD5E1; font-size:0.84rem;">Şampiyonu ana ekrandan görebilirsin!</p></div>`;
+      }
+    }
+  </script>
+  <script type="module" src="js/party-lobby-bridge.js"></script>
+</body>
+</html>

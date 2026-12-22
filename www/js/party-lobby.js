@@ -34,7 +34,10 @@ const GAME_TITLES = {
   'sarki-duello': 'Şarkı Düello',
   'sarki_duello': 'Şarkı Düello',
   'spectator': 'Seyirci Ekranı',
-  'seyirci': 'Seyirci Ekranı'
+  'seyirci': 'Seyirci Ekranı',
+  'blof': 'Blöf / Sahte Cevap',
+  'kimdahacok': 'Kim Daha Çok...?',
+  'kim-daha-cok': 'Kim Daha Çok...?'
 };
 
 const QUICK_LAUNCH_GAMES = [
@@ -47,7 +50,9 @@ const QUICK_LAUNCH_GAMES = [
   { label: '🎡 Çarkıfelek', btnId: 'btn-open-carkifelek-game' },
   { label: '🧠 Kelime İşlem', btnId: 'btn-open-kelime-islem-game' },
   { label: '👨‍👩‍👧 Aileler Yarışıyor', btnId: 'btn-open-aileler-yarisiyor-game' },
-  { label: '🔄 Ters Ses', btnId: 'btn-open-ters-ses-game' }
+  { label: '🔄 Ters Ses', btnId: 'btn-open-ters-ses-game' },
+  { label: '🤥 Blöf / Yalan', btnId: 'btn-open-blof-game' },
+  { label: '🗳️ Kim Daha Çok?', btnId: 'btn-open-kim-daha-cok-game' }
 ];
 
 const escHtml = (s) => String(s || '').replace(/[&<>"']/g, c => ({
@@ -367,6 +372,10 @@ export class PartyLobbyManager {
           this.game.ailelerYarisiyorEngine.toggleMultiDevice();
         } else if (screenKey === 'vampire' && this.game?.vampireEngine && this.game.vampireEngine.mode !== 'multi') {
           this.game.vampireEngine.renderMultiLobbyScreen();
+        } else if (screenKey === 'blof' && this.game?.blofEngine?.multiHelper?.mode !== 'wifi') {
+          document.getElementById('btn-blof-mode-wifi')?.click();
+        } else if ((screenKey === 'kimDahaCok' || screenKey === 'kim-daha-cok') && this.game?.kimDahaCokEngine?.multiHelper?.mode !== 'wifi') {
+          document.getElementById('btn-kdc-mode-wifi')?.click();
         }
       } catch (e) {
         console.warn('[PartyLobby] autoActivateGameMultiDevice error:', e);

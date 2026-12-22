@@ -19,7 +19,7 @@
         "$roomId": {
           ".read": "$roomId.matches(/^[a-zA-Z0-9_-]{2,24}$/)",
           ".write": "$roomId.matches(/^[a-zA-Z0-9_-]{2,24}$/)",
-          ".validate": "$namespace.matches(/^(passaparola|carkifelek|isimsehir|isim-sehir|isim_sehir|kelimeislem|kelime-islem|kelime_islem|aileler|aileler-yarisiyor|aileler_yarisiyor|vampire|koy|kelimebombasi|kelime-bombasi|bomb|bomba|bottle|sise|tersses|ters-ses|spectator|seyirci|sarki|sarki-duello|sarki_duello|party_lobby)$/)",
+          ".validate": "$namespace.matches(/^(passaparola|carkifelek|isimsehir|isim-sehir|isim_sehir|kelimeislem|kelime-islem|kelime_islem|aileler|aileler-yarisiyor|aileler_yarisiyor|vampire|koy|kelimebombasi|kelime-bombasi|bomb|bomba|bottle|sise|tersses|ters-ses|spectator|seyirci|sarki|sarki-duello|sarki_duello|party_lobby|blof|kimdahacok|kim-daha-cok)$/)",
           ".indexOn": ["createdAt", "lastActive"]
         }
       }
