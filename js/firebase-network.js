@@ -479,6 +479,29 @@ class FirebaseNetworkManager {
   }
 
   /**
+   * Odayı RTDB'den tamamen siler (4 sn timeout korumalı)
+   */
+  async deleteRoom(namespace, roomId) {
+    if (!roomId) return false;
+    const cleanNs = String(namespace || '').trim().toLowerCase();
+    const cleanRoom = String(roomId || '').trim().toUpperCase();
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timeoutId = controller ? setTimeout(() => controller.abort(), 4000) : null;
+    try {
+      const url = this.buildPath(cleanNs, cleanRoom);
+      const res = await fetch(url, {
+        method: 'DELETE',
+        signal: controller ? controller.signal : undefined
+      });
+      if (timeoutId) clearTimeout(timeoutId);
+      return res.ok;
+    } catch (e) {
+      if (timeoutId) clearTimeout(timeoutId);
+      return false;
+    }
+  }
+
+  /**
    * Odayı güvenle dağıtır ve kapatır
    */
   async closeRoom(namespace, roomId) {
@@ -497,10 +520,17 @@ class FirebaseNetworkManager {
 
     await this.logSecurityEvent(cleanNs, cleanRoom, '🛑 Oda yönetici tarafından kapatıldı.', 'close');
 
-    return await this.sendAction(cleanNs, cleanRoom, 'room_closed', {
+    const res = await this.sendAction(cleanNs, cleanRoom, 'room_closed', {
       reason: 'Oda yöneticisi tarafından oturum sonlandırıldı.',
       timestamp: Date.now()
     });
+
+    // Bağlı istemcilerin kapanış mesajını alabilmesi için gecikmeli temizlik
+    setTimeout(() => {
+      this.deleteRoom(cleanNs, cleanRoom).catch(() => {});
+    }, 4500);
+
+    return res;
   }
 
   /**
@@ -1054,11 +1084,16 @@ class FirebaseNetworkManager {
       case 'passaparola': return this.getPassaparolaUrl(roomId);
       case 'carkifelek': return this.getCarkifelekUrl(roomId);
       case 'isimsehir':
-      case 'isim-sehir': return this.getIsimSehirUrl(roomId);
+      case 'isim-sehir':
+      case 'isim_sehir': return this.getIsimSehirUrl(roomId);
       case 'kelimeislem':
-      case 'kelime-islem': return this.getKelimeIslemUrl(roomId);
+      case 'kelime-islem':
+      case 'kelime_islem': return this.getKelimeIslemUrl(roomId);
       case 'aileler':
-      case 'aileler-yarisiyor': return this.getAilelerYarisiyorUrl(roomId);
+      case 'aileler-yarisiyor':
+      case 'aileler_yarisiyor': return this.getAilelerYarisiyorUrl(roomId);
+      case 'sarki-duello':
+      case 'sarki_duello': return this.getSarkiDuelloUrl(roomId);
       case 'vampire':
       case 'koy': return this.getKoyUrl(roomId);
       case 'kelimebombasi':
@@ -1086,10 +1121,15 @@ class FirebaseNetworkManager {
       'carkifelek',
       'isimsehir',
       'isim-sehir',
+      'isim_sehir',
       'kelimeislem',
       'kelime-islem',
+      'kelime_islem',
       'aileler',
       'aileler-yarisiyor',
+      'aileler_yarisiyor',
+      'sarki-duello',
+      'sarki_duello',
       'vampire',
       'kelimebombasi',
       'bomb',

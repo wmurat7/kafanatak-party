@@ -35,28 +35,31 @@ class SoundEngine {
     // Stüdyo Ses Tamponları (Decoded AudioBuffer Cache)
     this.buffers = {};
     this.sampleUrls = {
-      correct: 'assets/sounds/correct.ogg',
-      pass: 'assets/sounds/pass.ogg',
-      slide: 'assets/sounds/slide.ogg',
-      tick: 'assets/sounds/tick.ogg',
-      countdown: 'assets/sounds/countdown.ogg',
-      bell: 'assets/sounds/bell.ogg',
-      triangle: 'assets/sounds/triangle.ogg',
-      applause: 'assets/sounds/applause.wav',
-      cheer: 'assets/sounds/cheer.ogg',
-      drumroll: 'assets/sounds/drumroll.ogg',
-      horn: 'assets/sounds/horn.ogg',
-      clown_horn: 'assets/sounds/clown_horn.ogg',
-      bomb_tick: 'assets/sounds/bomb_tick.ogg',
-      bomb_explosion: 'assets/sounds/bomb_explosion.ogg',
-      ornek1_net_hizli_studyo: 'assets/sounds/samples/ornek1_net_hizli_studyo.wav',
-      ornek2_neseli_kucuk_grup: 'assets/sounds/samples/ornek2_neseli_kucuk_grup.wav',
-      ornek3_kipir_kipir_parti: 'assets/sounds/samples/ornek3_kipir_kipir_parti.wav',
-      ornek4_ritmik_tempo: 'assets/sounds/samples/ornek4_ritmik_tempo.wav',
-      ornek5_genc_aydinlik: 'assets/sounds/samples/ornek5_genc_aydinlik.wav'
+      correct: 'assets/sounds/correct.mp3',
+      pass: 'assets/sounds/pass.mp3',
+      slide: 'assets/sounds/slide.mp3',
+      tick: 'assets/sounds/tick.mp3',
+      countdown: 'assets/sounds/countdown.mp3',
+      bell: 'assets/sounds/bell.mp3',
+      triangle: 'assets/sounds/triangle.mp3',
+      applause: 'assets/sounds/applause.mp3',
+      cheer: 'assets/sounds/cheer.mp3',
+      drumroll: 'assets/sounds/drumroll.mp3',
+      horn: 'assets/sounds/horn.mp3',
+      clown_horn: 'assets/sounds/clown_horn.mp3',
+      bomb_tick: 'assets/sounds/bomb_tick.mp3',
+      bomb_explosion: 'assets/sounds/bomb_explosion.mp3',
+      ornek1_net_hizli_studyo: 'assets/sounds/samples/ornek1_net_hizli_studyo.mp3',
+      ornek2_neseli_kucuk_grup: 'assets/sounds/samples/ornek2_neseli_kucuk_grup.mp3',
+      ornek3_kipir_kipir_parti: 'assets/sounds/samples/ornek3_kipir_kipir_parti.mp3',
+      ornek4_ritmik_tempo: 'assets/sounds/samples/ornek4_ritmik_tempo.mp3',
+      ornek5_genc_aydinlik: 'assets/sounds/samples/ornek5_genc_aydinlik.mp3'
     };
-    this.activeApplauseSample = (typeof localStorage !== 'undefined')
-      ? (localStorage.getItem('kafanatak_applause_sample') || 'ornek1_net_hizli_studyo')
+    const savedApplause = (typeof localStorage !== 'undefined')
+      ? localStorage.getItem('kafanatak_applause_sample')
+      : null;
+    this.activeApplauseSample = (savedApplause && this.sampleUrls[savedApplause])
+      ? savedApplause
       : 'ornek1_net_hizli_studyo';
     this.loadedSamples = false;
 
@@ -842,7 +845,7 @@ class SoundEngine {
     if (this.muted) return;
     this.unlockAudio();
     this.vibrate([80, 40, 120]);
-    const chosen = this.activeApplauseSample || 'ornek1_parti_hurray';
+    const chosen = this.activeApplauseSample || 'ornek1_net_hizli_studyo';
     if (!this.playBuffer(chosen, 1.0, 1.0, 3.2)) {
       if (!this.playBuffer('applause', 1.0, 1.0, 3.1)) {
         this.fallbackApplause(chosen);
@@ -856,7 +859,7 @@ class SoundEngine {
     this.vibrate([60, 30, 90]);
     if (!this.playBuffer(sampleKey, 1.0, 1.0, 3.2)) {
       try {
-        const audio = new Audio(`assets/sounds/samples/${sampleKey}.wav`);
+        const audio = new Audio(`assets/sounds/samples/${sampleKey}.mp3`);
         audio.volume = 1.0;
         audio.play().catch(() => {});
       } catch (e) {}
@@ -1465,8 +1468,8 @@ class SoundEngine {
   fallbackApplause(sampleKey = 'applause') {
     try {
       const src = sampleKey && sampleKey.startsWith('ornek')
-        ? `assets/sounds/samples/${sampleKey}.wav`
-        : 'assets/sounds/applause.wav';
+        ? `assets/sounds/samples/${sampleKey}.mp3`
+        : 'assets/sounds/applause.mp3';
       const audio = new Audio(src);
       audio.volume = 1.0;
       audio.play().catch(() => {});

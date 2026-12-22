@@ -7255,3 +7255,94 @@ input:checked + .slider:before {
   font-weight: 900;
   letter-spacing: 1px;
 }
+
+/* =========================================================
+   PARTİ ARENASI - HIZLI OYUN BULUCU & RASTGELE OYUN SEÇ
+   ========================================================= */
+.party-finder-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.party-finder-chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 6px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.party-finder-chips::-webkit-scrollbar {
+  display: none;
+}
+
+.party-finder-chip {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  padding: 8px 13px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  background: rgba(15, 23, 42, 0.8);
+  color: #CBD5E1;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.party-finder-chip:active {
+  transform: scale(0.95);
+}
+
+.party-finder-chip.active {
+  background: linear-gradient(135deg, rgba(0, 245, 212, 0.24), rgba(121, 40, 202, 0.28));
+  border-color: #00F5D4;
+  color: #FFFFFF;
+  box-shadow: 0 0 14px rgba(0, 245, 212, 0.28);
+}
+
+.btn-party-random-pick {
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(251, 191, 36, 0.65);
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(255, 46, 147, 0.22));
+  color: #FFFFFF;
+  font-size: 0.9rem;
+  font-weight: 900;
+  letter-spacing: 0.3px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 6px 20px rgba(251, 191, 36, 0.16);
+  transition: transform 0.15s ease, box-shadow 0.2s ease;
+}
+
+.btn-party-random-pick:active {
+  transform: scale(0.97);
+}
+
+@keyframes partyCardHighlight {
+  0%, 100% {
+    box-shadow: 0 0 0 2px #FBBF24, 0 0 22px rgba(251, 191, 36, 0.55);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 0 4px #FDE047, 0 0 38px rgba(251, 191, 36, 0.95), 0 0 55px rgba(255, 46, 147, 0.45);
+    transform: scale(1.02);
+  }
+}
+
+.party-game-card.party-card-picked {
+  animation: partyCardHighlight 0.8s ease-in-out 3;
+  border-color: #FDE047 !important;
+  position: relative;
+  z-index: 2;
+}

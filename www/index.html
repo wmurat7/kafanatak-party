@@ -304,9 +304,23 @@
       </div>
     </div>
 
+    <div id="party-game-finder-bar" class="party-finder-bar" aria-label="Hızlı Oyun Filtreleme">
+      <div class="party-finder-chips">
+        <button type="button" class="party-finder-chip active" data-party-filter="all">🔥 Tümü (10)</button>
+        <button type="button" class="party-finder-chip" data-party-filter="2plus">👥 2-3 Kişi</button>
+        <button type="button" class="party-finder-chip" data-party-filter="group">🎉 4+ Grup</button>
+        <button type="button" class="party-finder-chip" data-party-filter="family">👨‍👩‍👧 Aile</button>
+        <button type="button" class="party-finder-chip" data-party-filter="quiz">🧠 Bilgi & Kelime</button>
+        <button type="button" class="party-finder-chip" data-party-filter="action">⚡ Aksiyon & Parti</button>
+      </div>
+      <button type="button" id="btn-party-random-pick" class="btn-party-random-pick">
+        🎲 Bize Rastgele Oyun Seç!
+      </button>
+    </div>
+
     <div class="party-games-grid" style="display:flex; flex-direction:column; gap:14px;">
       <!-- 1. İsim Şehir Partisi (Çarklı & Çoklu Telefon) -->
-      <div class="party-game-card" style="background:linear-gradient(135deg, rgba(20,35,60,0.92), rgba(15,23,42,0.98)); border:2px solid #FBBF24; border-radius:20px; padding:18px; box-shadow:0 10px 30px rgba(251,191,36,0.18);">
+      <div class="party-game-card" data-party-tags="all 2plus group family multi quiz" data-game-title="İsim Şehir Partisi" style="background:linear-gradient(135deg, rgba(20,35,60,0.92), rgba(15,23,42,0.98)); border:2px solid #FBBF24; border-radius:20px; padding:18px; box-shadow:0 10px 30px rgba(251,191,36,0.18);">
         <div class="party-card-header">
           <div class="party-card-tags">
             <span class="party-tag party-tag-gold">🎡 3D Çark</span>
@@ -330,7 +344,7 @@
       </div>
 
       <!-- 2. Vampir - Köylü (Mafia) -->
-      <div class="party-game-card" style="background:linear-gradient(135deg, rgba(30,27,75,0.85), rgba(15,23,42,0.95)); border:2px solid rgba(0,245,212,0.4); border-radius:20px; padding:18px; box-shadow:0 10px 30px rgba(0,245,212,0.12);">
+      <div class="party-game-card" data-party-tags="all group multi social" data-game-title="Vampir - Köylü (Mafia)" style="background:linear-gradient(135deg, rgba(30,27,75,0.85), rgba(15,23,42,0.95)); border:2px solid rgba(0,245,212,0.4); border-radius:20px; padding:18px; box-shadow:0 10px 30px rgba(0,245,212,0.12);">
         <div class="party-card-header">
           <div class="party-card-tags">
             <span class="party-tag party-tag-cyan">👥 4-15 Kişi</span>
@@ -354,7 +368,7 @@
       </div>
 
       <!-- 3. Son Sözü Kim Söyler? (Kelime Bombası) -->
-      <div class="party-game-card" style="background:linear-gradient(135deg, rgba(88,28,135,0.85), rgba(15,23,42,0.95)); border:2px solid rgba(236,72,153,0.4); border-radius:20px; padding:18px; box-shadow:0 10px 30px rgba(236,72,153,0.15);">
+      <div class="party-game-card" data-party-tags="all 2plus group family multi action" data-game-title="Kelime Bombası" style="background:linear-gradient(135deg, rgba(88,28,135,0.85), rgba(15,23,42,0.95)); border:2px solid rgba(236,72,153,0.4); border-radius:20px; padding:18px; box-shadow:0 10px 30px rgba(236,72,153,0.15);">
         <div class="party-card-header">
           <div class="party-card-tags">
             <span class="party-tag party-tag-pink">💣 15 Saniye Süre</span>
@@ -379,7 +393,7 @@
 
       
       <!-- 4. Saatli Bomba (Tick Tack Boom) -->
-      <div class="party-game-card" style="background:linear-gradient(135deg, rgba(69,10,10,0.85), rgba(15,23,42,0.95)); border:2px solid rgba(239,68,68,0.4); border-radius:20px; padding:18px; box-shadow:0 10px 30px rgba(239,68,68,0.15);">
+      <div class="party-game-card" data-party-tags="all 2plus group family multi action" data-game-title="Saatli Bomba" style="background:linear-gradient(135deg, rgba(69,10,10,0.85), rgba(15,23,42,0.95)); border:2px solid rgba(239,68,68,0.4); border-radius:20px; padding:18px; box-shadow:0 10px 30px rgba(239,68,68,0.15);">
         <div class="party-card-header">
           <div class="party-card-tags">
             <span class="party-tag party-tag-red">⚡ Hız & Refleks</span>
@@ -403,7 +417,7 @@
       </div>
 
       <!-- 5. Şişe Çevirmece: Doğruluk mu Cesaret mi? -->
-      <div class="party-game-card" style="background:linear-gradient(135deg, rgba(74,4,78,0.85), rgba(15,23,42,0.95)); border:2px solid rgba(255,46,147,0.4); border-radius:20px; padding:18px; box-shadow:0 10px 30px rgba(255,46,147,0.15);">
+      <div class="party-game-card" data-party-tags="all 2plus group multi social action" data-game-title="Doğruluk mu Cesaret mi?" style="background:linear-gradient(135deg, rgba(74,4,78,0.85), rgba(15,23,42,0.95)); border:2px solid rgba(255,46,147,0.4); border-radius:20px; padding:18px; box-shadow:0 10px 30px rgba(255,46,147,0.15);">
         <div class="party-card-header">
           <div class="party-card-tags">
             <span class="party-tag party-tag-pink">🎡 İsimli Çark</span>
@@ -427,7 +441,7 @@
       </div>
 
       <!-- 6. A'dan Z'ye Passaparola -->
-      <div class="party-game-card" style="background:linear-gradient(135deg, rgba(30,27,75,0.85), rgba(15,23,42,0.95)); border:2px solid rgba(0,245,212,0.4); border-radius:20px; padding:18px; box-shadow:0 10px 30px rgba(0,245,212,0.15);">
+      <div class="party-game-card" data-party-tags="all 2plus family multi quiz" data-game-title="A'dan Z'ye Passaparola" style="background:linear-gradient(135deg, rgba(30,27,75,0.85), rgba(15,23,42,0.95)); border:2px solid rgba(0,245,212,0.4); border-radius:20px; padding:18px; box-shadow:0 10px 30px rgba(0,245,212,0.15);">
         <div class="party-card-header">
           <div class="party-card-tags">
             <span class="party-tag party-tag-cyan">🎯 24 Harf Çarkı</span>
@@ -451,7 +465,7 @@
       </div>
 
       <!-- 7. Klasik Çarkıfelek -->
-      <div class="party-game-card" style="background:linear-gradient(135deg, rgba(69,26,3,0.85), rgba(15,23,42,0.95)); border:2px solid rgba(251,191,36,0.45); border-radius:20px; padding:18px; box-shadow:0 10px 30px rgba(251,191,36,0.18);">
+      <div class="party-game-card" data-party-tags="all 2plus group family multi quiz" data-game-title="Klasik Çarkıfelek" style="background:linear-gradient(135deg, rgba(69,26,3,0.85), rgba(15,23,42,0.95)); border:2px solid rgba(251,191,36,0.45); border-radius:20px; padding:18px; box-shadow:0 10px 30px rgba(251,191,36,0.18);">
         <div class="party-card-header">
           <div class="party-card-tags">
             <span class="party-tag party-tag-gold">🎡 Puan Çarkı</span>
@@ -475,7 +489,7 @@
       </div>
 
       <!-- 8. Bir Kelime Bir İşlem -->
-      <div class="party-game-card" style="background:linear-gradient(135deg, rgba(30,27,75,0.85), rgba(15,23,42,0.95)); border:2px solid rgba(0,245,212,0.45); border-radius:20px; padding:18px; box-shadow:0 10px 30px rgba(0,245,212,0.18);">
+      <div class="party-game-card" data-party-tags="all 2plus family multi quiz" data-game-title="Bir Kelime Bir İşlem" style="background:linear-gradient(135deg, rgba(30,27,75,0.85), rgba(15,23,42,0.95)); border:2px solid rgba(0,245,212,0.45); border-radius:20px; padding:18px; box-shadow:0 10px 30px rgba(0,245,212,0.18);">
         <div class="party-card-header">
           <div class="party-card-tags">
             <span class="party-tag party-tag-cyan">🔤 Kelime Avı</span>
@@ -499,7 +513,7 @@
       </div>
 
       <!-- 9. Aileler Yarışıyor -->
-      <div class="party-game-card" style="background:linear-gradient(135deg, rgba(69,26,3,0.85), rgba(15,23,42,0.95)); border:2px solid rgba(251,191,36,0.5); border-radius:20px; padding:18px; box-shadow:0 10px 30px rgba(251,191,36,0.2);">
+      <div class="party-game-card" data-party-tags="all group family multi quiz" data-game-title="Aileler Yarışıyor" style="background:linear-gradient(135deg, rgba(69,26,3,0.85), rgba(15,23,42,0.95)); border:2px solid rgba(251,191,36,0.5); border-radius:20px; padding:18px; box-shadow:0 10px 30px rgba(251,191,36,0.2);">
         <div class="party-card-header">
           <div class="party-card-tags">
             <span class="party-tag party-tag-gold">📺 Efsane Yarışma</span>
@@ -523,7 +537,7 @@
       </div>
 
       <!-- 10. Ters Ses (Geri Vites) -->
-      <div class="party-game-card" style="background:linear-gradient(135deg, rgba(20,25,55,0.92), rgba(15,23,42,0.98)); border:2px solid #00F5D4; border-radius:20px; padding:18px; box-shadow:0 10px 30px rgba(0,245,212,0.18);">
+      <div class="party-game-card" data-party-tags="all 2plus group family multi action" data-game-title="Ters Ses (Geri Vites)" style="background:linear-gradient(135deg, rgba(20,25,55,0.92), rgba(15,23,42,0.98)); border:2px solid #00F5D4; border-radius:20px; padding:18px; box-shadow:0 10px 30px rgba(0,245,212,0.18);">
         <div class="party-card-header">
           <div class="party-card-tags">
             <span class="party-tag party-tag-cyan">🔄 Tersten Dinle</span>

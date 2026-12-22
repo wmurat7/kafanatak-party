@@ -2527,6 +2527,47 @@ class GameApp {
     }
 
     // =========================================
+    // 4.9 PARTİ ARENASI HIZLI OYUN BULUCU & RASTGELE SEÇİM
+    // =========================================
+    const finderBar = document.getElementById('party-game-finder-bar');
+    if (finderBar) {
+      const filterBtns = finderBar.querySelectorAll('[data-party-filter]');
+      const getCards = () => Array.from(document.querySelectorAll('#screen-party-games .party-game-card'));
+
+      filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          sounds.playClick();
+          const filter = btn.dataset.partyFilter || 'all';
+          filterBtns.forEach(b => b.classList.toggle('active', b === btn));
+          getCards().forEach(card => {
+            const tags = (card.dataset.partyTags || 'all').split(/\s+/);
+            card.style.display = (filter === 'all' || tags.includes(filter)) ? '' : 'none';
+          });
+        });
+      });
+
+      const btnRandomPick = document.getElementById('btn-party-random-pick');
+      if (btnRandomPick) {
+        btnRandomPick.addEventListener('click', () => {
+          const visibleCards = getCards().filter(card => card.style.display !== 'none');
+          if (visibleCards.length === 0) return;
+          getCards().forEach(c => c.classList.remove('party-card-picked'));
+          const picked = visibleCards[Math.floor(Math.random() * visibleCards.length)];
+          void picked.offsetWidth;
+          picked.classList.add('party-card-picked');
+          picked.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          if (typeof sounds.playFanfare === 'function') sounds.playFanfare();
+          else sounds.playClick();
+          const title = picked.dataset.gameTitle || picked.querySelector('h3')?.textContent?.trim() || 'Oyun';
+          if (typeof this.showToast === 'function') {
+            this.showToast(`🎲 Seçilen oyun: ${title}!`);
+          }
+          setTimeout(() => picked.classList.remove('party-card-picked'), 2400);
+        });
+      }
+    }
+
+    // =========================================
     // 5. İSİM ŞEHİR PARTİSİ (ÇARKLI & ÇOKLU TELEFON)
     // =========================================
     this.isimSehirEngine = new IsimSehirGameEngine(this);

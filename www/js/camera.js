@@ -25,7 +25,7 @@ export class CameraRecorder {
     this.hiddenVideo.setAttribute('playsinline', 'true');
     this.hiddenVideo.setAttribute('webkit-playsinline', 'true');
 
-    this.preferredFormat = localStorage.getItem('kafanatak_camera_format') || 'webm';
+    this.preferredFormat = localStorage.getItem('kafanatak_camera_format') || 'mp4';
 
     this.hudState = {
       category: '',
