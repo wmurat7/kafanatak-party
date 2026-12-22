@@ -145,6 +145,10 @@ class FirebaseNetworkManager {
         body: JSON.stringify(payload)
       });
       if (!res.ok) throw new Error(`Firebase HTTP ${res.status}`);
+      const cleanNsCheck = String(namespace || '').trim().toLowerCase();
+      if (cleanNsCheck !== 'party_lobby' && typeof window !== 'undefined' && window.partyLobby && typeof window.partyLobby.notifyGameRoomCreated === 'function') {
+        try { window.partyLobby.notifyGameRoomCreated(cleanNsCheck, roomId); } catch (e) {}
+      }
       return { success: true, roomId, data: payload };
     } catch (err) {
       console.warn(`[FirebaseNetwork] createRoom (${namespace}/${roomId}) hata:`, err.message);
@@ -1075,6 +1079,11 @@ class FirebaseNetworkManager {
     return `${webBase}/ters-ses.html?room=${encodeURIComponent(roomId)}&cloud=1`;
   }
 
+  getPartyLobbyUrl(roomId) {
+    const webBase = this.getWebAppUrl();
+    return `${webBase}/lobby.html?room=${encodeURIComponent(roomId)}&cloud=1`;
+  }
+
   /**
    * Herhangi bir oyun namespace'i için doğrudan istemci URL'sini üretir
    */
@@ -1092,6 +1101,9 @@ class FirebaseNetworkManager {
       case 'aileler':
       case 'aileler-yarisiyor':
       case 'aileler_yarisiyor': return this.getAilelerYarisiyorUrl(roomId);
+      case 'party_lobby':
+      case 'lobby': return this.getPartyLobbyUrl(roomId);
+      case 'sarki':
       case 'sarki-duello':
       case 'sarki_duello': return this.getSarkiDuelloUrl(roomId);
       case 'vampire':
@@ -1117,6 +1129,7 @@ class FirebaseNetworkManager {
     if (!roomId) return null;
     const cleanCode = String(roomId).trim().toUpperCase();
     const candidateNamespaces = [
+      'party_lobby',
       'passaparola',
       'carkifelek',
       'isimsehir',
@@ -1128,6 +1141,7 @@ class FirebaseNetworkManager {
       'aileler',
       'aileler-yarisiyor',
       'aileler_yarisiyor',
+      'sarki',
       'sarki-duello',
       'sarki_duello',
       'vampire',

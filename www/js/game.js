@@ -17,6 +17,7 @@ import { CarkifelekEngine } from './carkifelek-game.js';
 import { KelimeIslemEngine } from './kelime-islem-game.js';
 import { AilelerYarisiyorEngine } from './aileler-yarisiyor-game.js';
 import { PartyTournamentEngine } from './party-tournament.js';
+import { PartyLobbyManager } from './party-lobby.js';
 import { initPartyGuides } from './party-guide.js';
 import { firebaseNetwork } from './firebase-network.js';
 import { HostModerationPanel } from './host-moderation-panel.js';
@@ -2191,6 +2192,9 @@ class GameApp {
       }
     });
     this.checkOrientation();
+    if (this.partyLobby && this.partyLobby.isActive) {
+      this.partyLobby.autoActivateGameMultiDevice(screenKey);
+    }
   }
 
   initVampireGame() {
@@ -2711,6 +2715,8 @@ class GameApp {
     if (this.tournamentEngine) {
       this.tournamentEngine.init();
     }
+    this.partyLobby = new PartyLobbyManager(this);
+    this.partyLobby.init();
     window.gameApp = this;
 
     // =========================================
@@ -2874,6 +2880,9 @@ class GameApp {
       }
     }
     this.checkOrientation();
+    if (this.partyLobby && this.partyLobby.isActive) {
+      this.partyLobby.autoActivateGameMultiDevice(screenKey);
+    }
   }
 
   handleHardwareBack() {

@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <script>
+    if (typeof window !== 'undefined' && window.location && window.location.hostname.includes('github.io')) {
+      const cleanPath = window.location.pathname.replace(/^\/[^\/]+/, '');
+      window.location.replace('https://kafanatak-party.web.app' + cleanPath + window.location.search + window.location.hash);
+    }
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Kafana Tak! - Parti Lobisi</title>
+  <meta name="theme-color" content="#0B0E14">
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1e1b4b 0%, #0B0E14 60%);
+      color: #F8FAFC;
+      overflow-x: hidden;
+    }
+    .lobby-wrap {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: max(20px, env(safe-area-inset-top, 20px)) 16px max(24px, env(safe-area-inset-bottom, 20px));
+    }
+    .lobby-card {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 2px solid rgba(0, 245, 212, 0.45);
+      border-radius: 26px;
+      padding: 24px 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 36px rgba(0, 245, 212, 0.14);
+      text-align: center;
+    }
+    .brand-title {
+      font-size: 1.65rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+      margin: 4px 0 4px;
+      background: linear-gradient(90deg, #FFFFFF, #00F5D4, #FBBF24);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .brand-sub {
+      font-size: 0.85rem;
+      color: #94A3B8;
+      margin: 0 0 18px;
+      font-weight: 600;
+    }
+    .field-label {
+      display: block;
+      text-align: left;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #CBD5E1;
+      margin: 12px 0 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .lobby-input {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      background: rgba(2, 6, 23, 0.7);
+      color: #FFF;
+      font-size: 1rem;
+      font-weight: 800;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .lobby-input:focus {
+      border-color: #00F5D4;
+      box-shadow: 0 0 0 3px rgba(0, 245, 212, 0.18);
+    }
+    .lobby-input.room-code {
+      text-align: center;
+      letter-spacing: 6px;
+      font-size: 1.35rem;
+      text-transform: uppercase;
+      color: #FBBF24;
+    }
+    .avatar-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .avatar-btn {
+      font-size: 1.45rem;
+      padding: 8px 0;
+      border-radius: 12px;
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .avatar-btn:active { transform: scale(0.92); }
+    .avatar-btn.selected {
+      border-color: #00F5D4;
+      background: rgba(0, 245, 212, 0.22);
+      box-shadow: 0 0 14px rgba(0, 245, 212, 0.35);
+      transform: scale(1.06);
+    }
+    .btn-join {
+      margin-top: 20px;
+      width: 100%;
+      padding: 15px;
+      border-radius: 16px;
+      border: none;
+      background: linear-gradient(135deg, #00F5D4, #00BBF9);
+      color: #0B0E14;
+      font-size: 1.05rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 8px 25px rgba(0, 245, 212, 0.32);
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+    .btn-join:active { transform: scale(0.97); }
+    .btn-join:disabled { opacity: 0.6; cursor: wait; }
+    .error-box {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(239, 68, 68, 0.18);
+      border: 1px solid rgba(239, 68, 68, 0.55);
+      color: #FCA5A5;
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-align: left;
+    }
+    .room-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0, 245, 212, 0.14);
+      border: 1.5px solid #00F5D4;
+      color: #00F5D4;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      font-size: 0.95rem;
+      margin-bottom: 14px;
+    }
+    .live-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #22C55E;
+      box-shadow: 0 0 10px #22C55E;
+      animation: pulse 1.4s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.6; }
+    }
+    .wait-box {
+      background: linear-gradient(135deg, rgba(121, 40, 202, 0.22), rgba(0, 245, 212, 0.1));
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      border-radius: 18px;
+      padding: 18px 14px;
+      margin: 10px 0 16px;
+    }
+    .wait-spinner {
+      width: 34px;
+      height: 34px;
+      margin: 0 auto 10px;
+      border: 3px solid rgba(0, 245, 212, 0.2);
+      border-top-color: #00F5D4;
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .btn-rejoin-active {
+      display: none;
+      width: 100%;
+      margin-bottom: 14px;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1.5px solid #FBBF24;
+      background: linear-gradient(135deg, #FBBF24, #D97706);
+      color: #0B0E14;
+      font-size: 0.95rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(251, 191, 36, 0.28);
+    }
+    .players-box {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .players-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #94A3B8;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .players-list {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+    }
+    .player-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #FFF;
+    }
+    .player-chip.me {
+      border-color: #00F5D4;
+      background: rgba(0, 245, 212, 0.16);
+    }
+    .reaction-bar {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .reaction-btn {
+      flex: 1;
+      font-size: 1.35rem;
+      padding: 9px 0;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.07);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .reaction-btn:active { transform: scale(1.2); }
+    .btn-leave {
+      margin-top: 14px;
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #94A3B8;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .switch-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: rgba(11, 14, 20, 0.94);
+      backdrop-filter: blur(12px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+    .switch-overlay.active { display: flex; }
+    .float-emoji {
+      position: fixed;
+      bottom: 80px;
+      font-size: 2.2rem;
+      pointer-events: none;
+      z-index: 9999;
+      animation: floatUp 1.6s ease-out forwards;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.8); opacity: 1; }
+      100% { transform: translateY(-220px) scale(1.4); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="lobby-wrap">
+    <!-- 1. GİRİŞ KARTI -->
+    <div id="view-join" class="lobby-card">
+      <div style="font-size:2.4rem;">👑</div>
+      <h1 class="brand-title">PARTİ LOBİSİ</h1>
+      <p class="brand-sub">Tek kez katıl, gece boyunca hiçbir QR okutma!</p>
+
+      <label class="field-label" for="inp-lobby-room">Oda Kodu</label>
+      <input id="inp-lobby-room" class="lobby-input room-code" type="text" maxlength="6" placeholder="ABCD" autocomplete="off">
+
+      <label class="field-label" for="inp-lobby-name">İsmin / Rumuzun</label>
+      <input id="inp-lobby-name" class="lobby-input" type="text" maxlength="18" placeholder="Örn: Murat" autocomplete="nickname">
+
+      <span class="field-label">Avatarını Seç</span>
+      <div id="avatar-grid" class="avatar-grid"></div>
+
+      <button id="btn-join-lobby" type="button" class="btn-join">🎉 Parti Odasına Katıl</button>
+      <div id="join-error" class="error-box"></div>
+    </div>
+
+    <!-- 2. BEKLEME LOBİSİ KARTI -->
+    <div id="view-waiting" class="lobby-card" style="display:none;">
+      <div class="room-pill"><span class="live-dot"></span> ODA: <span id="lbl-room-code">----</span></div>
+      <div id="me-badge" style="font-size:1.1rem; font-weight:900; color:#FFF; margin-bottom:4px;"></div>
+
+      <div class="wait-box">
+        <div class="wait-spinner"></div>
+        <div style="font-size:1rem; font-weight:900; color:#FFF;">✨ Host oyun seçtiğinde ekranın otomatik açılacak!</div>
+        <div id="lbl-lobby-status" style="font-size:0.8rem; color:#CBD5E1; margin-top:5px;">Ekranı kapatmadan masada bekle...</div>
+      </div>
+
+      <button id="btn-rejoin-active" type="button" class="btn-rejoin-active"></button>
+
+      <div class="players-box">
+        <div class="players-title">👥 Odadaki Arkadaşlar (<span id="lbl-player-count">0</span>)</div>
+        <div id="players-list" class="players-list"></div>
+      </div>
+
+      <div style="font-size:0.75rem; color:#94A3B8; font-weight:800;">HOST'A TEPKİ GÖNDER</div>
+      <div class="reaction-bar">
+        <button type="button" class="reaction-btn" data-emoji="👏">👏</button>
+        <button type="button" class="reaction-btn" data-emoji="🔥">🔥</button>
+        <button type="button" class="reaction-btn" data-emoji="😂">😂</button>
+        <button type="button" class="reaction-btn" data-emoji="🎉">🎉</button>
+        <button type="button" class="reaction-btn" data-emoji="❤️">❤️</button>
+      </div>
+
+      <button id="btn-leave-lobby" type="button" class="btn-leave">Çıkış / İsim Değiştir</button>
+    </div>
+  </div>
+
+  <!-- OYUN GEÇİŞ OVERLAY -->
+  <div id="switch-overlay" class="switch-overlay">
+    <div style="font-size:3.2rem; margin-bottom:10px;">🚀</div>
+    <div style="font-size:0.85rem; font-weight:900; color:#00F5D4; letter-spacing:2px; text-transform:uppercase;">Oyun Başlıyor</div>
+    <h2 id="switch-game-title" style="font-size:1.7rem; font-weight:900; color:#FFF; margin:8px 0;">Yükleniyor...</h2>
+    <p style="font-size:0.9rem; color:#CBD5E1; margin:0;">Otomatik geçiş yapılıyor...</p>
+  </div>
+
+  <script type="module">
+    import { firebaseNetwork } from './js/firebase-network.js';
+
+    const AVATARS = ['🦁','🦊','🐼','🦄','🐸','🐙','🐯','🤖','👽','🧙‍♂️','🦸','👑'];
+    const PROFILE_KEY = 'kafanatak_lobby_profile';
+    const CTX_KEY = 'kafanatak_lobby_ctx';
+
+    const escHtml = (s) => String(s || '').replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+
+    const params = new URLSearchParams(window.location.search);
+    let roomId = (params.get('room') || '').trim().toUpperCase();
+    const urlName = (params.get('name') || '').trim();
+    const urlAvatar = (params.get('avatar') || '').trim();
+    const isReturn = params.get('return') === '1';
+    const urlSeq = Number(params.get('seq') || 0);
+
+    let savedProfile = {};
+    try { savedProfile = JSON.parse(sessionStorage.getItem(PROFILE_KEY) || '{}') || {}; } catch (e) {}
+
+    let selectedAvatar = AVATARS.includes(urlAvatar)
+      ? urlAvatar
+      : (AVATARS.includes(savedProfile.avatar) ? savedProfile.avatar : AVATARS[0]);
+    let playerName = urlName || savedProfile.name || '';
+    let playerId = null;
+    let unsubRoom = null;
+    let heartbeatTimer = null;
+    let isSwitching = false;
+    let lastReactionAt = 0;
+    let processedReactionIds = new Set();
+
+    const viewJoin = document.getElementById('view-join');
+    const viewWaiting = document.getElementById('view-waiting');
+    const inpRoom = document.getElementById('inp-lobby-room');
+    const inpName = document.getElementById('inp-lobby-name');
+    const avatarGrid = document.getElementById('avatar-grid');
+    const btnJoin = document.getElementById('btn-join-lobby');
+    const errorBox = document.getElementById('join-error');
+    const btnRejoin = document.getElementById('btn-rejoin-active');
+
+    inpRoom.value = roomId || savedProfile.roomId || '';
+    inpName.value = playerName;
+
+    // Avatar seçici
+    function renderAvatars() {
+      avatarGrid.innerHTML = AVATARS.map(a =>
+        `<button type="button" class="avatar-btn ${a === selectedAvatar ? 'selected' : ''}" data-avatar="${a}">${a}</button>`
+      ).join('');
+      avatarGrid.querySelectorAll('.avatar-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedAvatar = btn.dataset.avatar;
+          renderAvatars();
+        });
+      });
+    }
+    renderAvatars();
+
+    function showError(msg) {
+      errorBox.textContent = msg;
+      errorBox.style.display = 'block';
+    }
+
+    function hideError() {
+      errorBox.style.display = 'none';
+    }
+
+    function getSeqKey(r) {
+      return `kafanatak_lobby_seq_${r}`;
+    }
+
+    function getLastSeq(r) {
+      return Number(sessionStorage.getItem(getSeqKey(r)) || 0);
+    }
+
+    function setLastSeq(r, seq) {
+      try { sessionStorage.setItem(getSeqKey(r), String(Number(seq || 0))); } catch (e) {}
+    }
+
+    function buildTargetUrl(baseUrl, seq) {
+      const sep = baseUrl.includes('?') ? '&' : '?';
+      return `${baseUrl}${sep}lobby=${encodeURIComponent(roomId)}&name=${encodeURIComponent(playerName)}&avatar=${encodeURIComponent(selectedAvatar)}&autojoin=1&seq=${encodeURIComponent(String(seq || Date.now()))}`;
+    }
+
+    function spawnFloatingEmoji(emoji) {
+      const el = document.createElement('div');
+      el.className = 'float-emoji';
+      el.textContent = emoji;
+      el.style.left = `${15 + Math.random() * 70}%`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1650);
+    }
+
+    function navigateToGame(room) {
+      if (isSwitching || !room || !room.activeGameUrl) return;
+      isSwitching = true;
+      const seq = Number(room.switchSeq || Date.now());
+      setLastSeq(roomId, seq);
+
+      try {
+        sessionStorage.setItem(CTX_KEY, JSON.stringify({
+          lobby: roomId,
+          name: playerName,
+          avatar: selectedAvatar,
+          room: room.activeGameRoomId || '',
+          seq
+        }));
+      } catch (e) {}
+
+      document.getElementById('switch-game-title').textContent = room.activeGameTitle || 'Parti Oyunu';
+      document.getElementById('switch-overlay').classList.add('active');
+
+      setTimeout(() => {
+        window.location.href = buildTargetUrl(room.activeGameUrl, seq);
+      }, 900);
+    }
+
+    async function joinLobby() {
+      hideError();
+      const targetRoom = inpRoom.value.trim().toUpperCase();
+      const targetName = inpName.value.trim();
+
+      if (!targetRoom || targetRoom.length < 3) {
+        showError('Lütfen geçerli bir oda kodu girin.');
+        return;
+      }
+      if (!targetName || targetName.length < 2) {
+        showError('Lütfen en az 2 karakterli bir isim girin.');
+        return;
+      }
+
+      btnJoin.disabled = true;
+      btnJoin.textContent = 'Bağlanılıyor...';
+
+      roomId = targetRoom;
+      playerName = targetName;
+      playerId = firebaseNetwork.getOrCreatePlayerId('party_lobby', roomId, playerName);
+
+      const check = await firebaseNetwork.verifyJoinEligibility('party_lobby', roomId, playerId, playerName);
+      if (!check.allowed) {
+        btnJoin.disabled = false;
+        btnJoin.textContent = '🎉 Parti Odasına Katıl';
+        showError(check.reason || 'Odaya katılınamadı.');
+        return;
+      }
+
+      const initialSeq = Number(check.room?.switchSeq || 0);
+      if (isReturn) {
+        setLastSeq(roomId, Math.max(getLastSeq(roomId), urlSeq, initialSeq));
+      } else if (getLastSeq(roomId) === 0 && initialSeq > 0) {
+        // İlk katılım: aktif oyun zaten varsa ona geçilebilsin diye seq'i 0 bırakma kararını aşağıda vereceğiz
+        setLastSeq(roomId, initialSeq - 1);
+      }
+
+      await firebaseNetwork.setPlayer('party_lobby', roomId, {
+        id: playerId,
+        name: playerName,
+        avatar: selectedAvatar,
+        joinedAt: Date.now(),
+        lastSeen: Date.now()
+      });
+
+      try {
+        sessionStorage.setItem(PROFILE_KEY, JSON.stringify({
+          roomId, name: playerName, avatar: selectedAvatar, playerId
+        }));
+        sessionStorage.setItem(CTX_KEY, JSON.stringify({
+          lobby: roomId, name: playerName, avatar: selectedAvatar, room: '', seq: getLastSeq(roomId)
+        }));
+      } catch (e) {}
+
+      // Bekleme ekranını aç
+      viewJoin.style.display = 'none';
+      viewWaiting.style.display = 'block';
+      document.getElementById('lbl-room-code').textContent = roomId;
+      document.getElementById('me-badge').textContent = `${selectedAvatar} ${playerName}`;
+
+      if (heartbeatTimer) clearInterval(heartbeatTimer);
+      heartbeatTimer = setInterval(() => {
+        firebaseNetwork.updateHeartbeat('party_lobby', roomId, playerId).catch(() => {});
+      }, 10000);
+
+      if (unsubRoom) { try { unsubRoom(); } catch (e) {} }
+      unsubRoom = firebaseNetwork.listenRoom('party_lobby', roomId, (room) => {
+        if (!room) return;
+
+        firebaseNetwork.handleClientSecurity(room, playerId, {
+          onRoomClosed: () => {
+            if (heartbeatTimer) clearInterval(heartbeatTimer);
+            document.getElementById('lbl-lobby-status').textContent = '🛑 Host bu parti odasını kapattı.';
+            btnRejoin.style.display = 'none';
+            try { sessionStorage.removeItem(CTX_KEY); } catch (e) {}
+          },
+          onKicked: () => {
+            if (heartbeatTimer) clearInterval(heartbeatTimer);
+            alert('Oda yöneticisi tarafından odadan çıkarıldınız.');
+            window.location.href = 'lobby.html?room=' + encodeURIComponent(roomId);
+          }
+        });
+
+        // Oyuncu listesi
+        const list = room.players ? Object.values(room.players).filter(Boolean) : [];
+        document.getElementById('lbl-player-count').textContent = String(list.length);
+        document.getElementById('players-list').innerHTML = list.map(p => {
+          const isMe = p.id === playerId;
+          return `<span class="player-chip ${isMe ? 'me' : ''}">${escHtml(p.avatar || '🎮')} ${escHtml(p.name || 'Oyuncu')}</span>`;
+        }).join('');
+
+        // Gelen emoji tepkilerini göster
+        if (room.actions) {
+          const now = Date.now();
+          Object.values(room.actions).forEach(act => {
+            if (!act || act.type !== 'lobby_reaction') return;
+            const actId = act.id || `${act.timestamp}_${act.playerId}`;
+            if (processedReactionIds.has(actId)) return;
+            processedReactionIds.add(actId);
+            if (!act.timestamp || (now - act.timestamp) < 5000) {
+              spawnFloatingEmoji(act.emoji || '🎉');
+            }
+          });
+        }
+
+        // Aktif oyun kontrolü
+        const hasActiveGame = room.activeGame && room.activeGame !== 'lobby' && room.activeGameUrl;
+        const roomSeq = Number(room.switchSeq || 0);
+        const lastSeq = getLastSeq(roomId);
+
+        if (hasActiveGame) {
+          btnRejoin.style.display = 'block';
+          btnRejoin.textContent = `▶️ Aktif Oyuna Gir: ${room.activeGameTitle || 'Parti Oyunu'}`;
+          btnRejoin.onclick = () => navigateToGame(room);
+
+          if (roomSeq > lastSeq && !isSwitching) {
+            navigateToGame(room);
+          }
+        } else {
+          btnRejoin.style.display = 'none';
+          if (roomSeq > lastSeq) setLastSeq(roomId, roomSeq);
+        }
+      });
+
+      btnJoin.disabled = false;
+      btnJoin.textContent = '🎉 Parti Odasına Katıl';
+    }
+
+    btnJoin.addEventListener('click', joinLobby);
+    inpName.addEventListener('keydown', (e) => { if (e.key === 'Enter') joinLobby(); });
+    inpRoom.addEventListener('keydown', (e) => { if (e.key === 'Enter') inpName.focus(); });
+
+    // Tepki butonları
+    document.querySelectorAll('.reaction-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const now = Date.now();
+        if (now - lastReactionAt < 700 || !roomId || !playerId) return;
+        lastReactionAt = now;
+        const emoji = btn.dataset.emoji || '🎉';
+        spawnFloatingEmoji(emoji);
+        firebaseNetwork.sendAction('party_lobby', roomId, 'lobby_reaction', {
+          emoji,
+          playerName,
+          playerId,
+          timestamp: now
+        }).catch(() => {});
+      });
+    });
+
+    // Çıkış
+    document.getElementById('btn-leave-lobby').addEventListener('click', async () => {
+      if (heartbeatTimer) clearInterval(heartbeatTimer);
+      if (unsubRoom) { try { unsubRoom(); } catch (e) {} }
+      if (roomId && playerId) {
+        await firebaseNetwork.removePlayer('party_lobby', roomId, playerId, playerName).catch(() => {});
+      }
+      try {
+        sessionStorage.removeItem(PROFILE_KEY);
+        sessionStorage.removeItem(CTX_KEY);
+      } catch (e) {}
+      viewWaiting.style.display = 'none';
+      viewJoin.style.display = 'block';
+    });
+
+    // Otomatik yeniden bağlanma (return=1 veya aynı odada kayıtlı profil varsa)
+    if (roomId && playerName && (isReturn || savedProfile.roomId === roomId)) {
+      joinLobby();
+    }
+  </script>
+</body>
+</html>
